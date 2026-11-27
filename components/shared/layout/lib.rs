@@ -614,6 +614,8 @@ pub enum ReflowGoal {
     /// remain untouched. Layout will forward whether the element is scrolled through
     /// [ReflowResult].
     UpdateScrollNode(ExternalScrollId, LayoutVector2D),
+
+    StartWebAnimation(()),
 }
 
 #[derive(Clone, Debug, MallocSizeOf)]

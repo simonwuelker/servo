@@ -2153,6 +2153,7 @@ impl ReflowPhases {
             ReflowGoal::UpdateScrollNode(..) | ReflowGoal::UpdateTheRendering => {
                 Self::StackingContextTreeConstruction | Self::DisplayListConstruction
             },
+            ReflowGoal::StartWebAnimation(..) => Self::empty(),
         }
     }
 }

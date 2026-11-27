@@ -2767,7 +2767,9 @@ impl Window {
         // would break here, and force considering if parents are already laid out
         // or need a flush.
         match reflow_goal {
-            ReflowGoal::LayoutQuery(_) | ReflowGoal::UpdateScrollNode(..) => {
+            ReflowGoal::LayoutQuery(_) |
+            ReflowGoal::UpdateScrollNode(..) |
+            ReflowGoal::StartWebAnimation(..) => {
                 self.flush_ancestor_layouts_if_necessary(cx);
             },
             ReflowGoal::UpdateTheRendering => { /* Parents will have already been processed */ },

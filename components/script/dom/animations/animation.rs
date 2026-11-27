@@ -66,11 +66,15 @@ impl Animation {
 
     /// <https://drafts.csswg.org/web-animations-1/#play-an-animation>
     pub(crate) fn play(&self, cx: &mut JSContext, window: &Window) {
-        let Some(effect) = self.associated_effect.get().and_then(|effect| DomRoot::downcast::<AnimationEffect>(effect)) else {
+        let Some(effect) = self
+            .associated_effect
+            .get()
+            .and_then(|effect| DomRoot::downcast::<AnimationEffect>(effect))
+        else {
             return;
         };
 
-        window.reflow(cx, ReflowGoal::UpdateTheRendering);
+        window.reflow(cx, ReflowGoal::StartWebAnimation(()));
 
         println!("So start this animation already");
     }
