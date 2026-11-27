@@ -5277,7 +5277,9 @@ impl ElementMethods<crate::DomTypeHolder> for Element {
         // TODO: Step 5. If options is a KeyframeAnimationOptions object, assign the value of the id member of options
         // to animation’s id attribute.
 
-        // TODO: Step 6. Run the procedure to play an animation for animation with the auto-rewind flag set to true.
+        // Step 6. Run the procedure to play an animation for animation with the auto-rewind flag set to true.
+        // NOTE: We don't implement the "auto-rewind" flag yet
+        animation.play(cx, &window);
 
         // Step 7. Return animation.
         animation

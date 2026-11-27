@@ -5,6 +5,7 @@
 use dom_struct::dom_struct;
 use js::context::JSContext;
 use js::rust::HandleObject;
+use layout_api::ReflowGoal;
 use script_bindings::codegen::GenericBindings::DocumentBinding::DocumentMethods;
 use script_bindings::inheritance::Castable;
 use script_bindings::reflector::reflect_dom_object_with_proto;
@@ -61,6 +62,17 @@ impl Animation {
     fn set_the_associated_effect(&self, effect: Option<&AnimationEffect>) {
         // FIXME: Implement this fully
         self.associated_effect.set(effect);
+    }
+
+    /// <https://drafts.csswg.org/web-animations-1/#play-an-animation>
+    pub(crate) fn play(&self, cx: &mut JSContext, window: &Window) {
+        let Some(effect) = self.associated_effect.get().and_then(|effect| DomRoot::downcast::<AnimationEffect>(effect)) else {
+            return;
+        };
+
+        window.reflow(cx, ReflowGoal::UpdateTheRendering);
+
+        println!("So start this animation already");
     }
 }
 
