@@ -10,7 +10,10 @@ use script_bindings::codegen::GenericBindings::DocumentBinding::DocumentMethods;
 use script_bindings::inheritance::Castable;
 use script_bindings::reflector::reflect_dom_object_with_proto;
 use script_bindings::root::DomRoot;
+use style::animation::AnimationInfo;
 
+use crate::dom::node::Node;
+use crate::dom::bindings::codegen::Bindings::XRWebGLSubImageBinding::KeyframeEffect;
 use crate::dom::animationeffect::AnimationEffect;
 use crate::dom::bindings::codegen::Bindings::AnimationBinding::AnimationMethods;
 use crate::dom::bindings::root::MutNullableDom;
@@ -69,12 +72,19 @@ impl Animation {
         let Some(effect) = self
             .associated_effect
             .get()
-            .and_then(|effect| DomRoot::downcast::<AnimationEffect>(effect))
+            .and_then(|effect| DomRoot::downcast::<KeyframeEffect>(effect))
         else {
             return;
         };
+        let Some(target_element) = effect.target_element() else {
+            return;
+        };
 
-        window.reflow(cx, ReflowGoal::StartWebAnimation(()));
+        let target_node = target_element.upcast::<Node>().to_trusted_node_address();
+        let info = AnimationInfo {
+          fill_mode: todo!(),
+        };
+        window.reflow(cx, ReflowGoal::StartWebAnimation(target_node, info));
 
         println!("So start this animation already");
     }

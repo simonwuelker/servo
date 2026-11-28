@@ -67,7 +67,7 @@ use servo_base::id::{BrowsingContextId, PipelineId, WebViewId};
 use servo_base::text::{RangeAny, Utf32CodeUnits, Utf32CodeUnitsOrNodeOffset};
 use servo_url::{ImmutableOrigin, ServoUrl};
 use style::Atom;
-use style::animation::DocumentAnimationSet;
+use style::animation::{AnimationInfo, DocumentAnimationSet};
 use style::attr::AttrValue;
 use style::context::QuirksMode;
 use style::data::ElementDataWrapper;
@@ -600,7 +600,7 @@ pub enum QueryMsg {
 /// Please do not add any other types of reflows. In general, all reflow should
 /// go through the *update the rendering* step of the HTML specification. Exceptions
 /// should have careful review.
-#[derive(Debug, PartialEq)]
+#[derive(Debug)]
 pub enum ReflowGoal {
     /// A reflow has been requesting by the *update the rendering* step of the HTML
     /// event loop. This nominally driven by the display's VSync.
@@ -615,7 +615,7 @@ pub enum ReflowGoal {
     /// [ReflowResult].
     UpdateScrollNode(ExternalScrollId, LayoutVector2D),
 
-    StartWebAnimation(()),
+    StartWebAnimation(TrustedNodeAddress, AnimationInfo),
 }
 
 #[derive(Clone, Debug, MallocSizeOf)]
