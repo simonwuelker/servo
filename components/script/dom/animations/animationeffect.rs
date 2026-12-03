@@ -17,10 +17,12 @@ use script_bindings::root::Dom;
 use script_bindings::str::DOMString;
 use style::parser::Parse;
 use style::stylesheets::CssRuleType;
+use style::values::computed::AnimationFillMode;
 use style::values::generics::easing::TimingKeyword;
 use style::values::specified::TimingFunction;
 use style_traits::{ParsingMode, ToCss};
 
+use crate::conversions::Convert;
 use crate::css::css::parser_context_for_document;
 use crate::dom::Window;
 use crate::dom::bindings::codegen::UnionTypes::UnrestrictedDoubleOrString;
@@ -37,31 +39,31 @@ pub(crate) struct AnimationEffect {
 }
 
 #[derive(Clone, JSTraceable, MallocSizeOf)]
-struct SpecifiedTimingProperties {
+pub(crate) struct SpecifiedTimingProperties {
     /// <https://drafts.csswg.org/web-animations-1/#start-delay>
-    start_delay: Finite<f64>,
+    pub(crate) start_delay: Finite<f64>,
 
     /// <https://drafts.csswg.org/web-animations-1/#end-delay>
-    end_delay: Finite<f64>,
+    pub(crate) end_delay: Finite<f64>,
 
     /// <https://drafts.csswg.org/web-animations-1/#fill-mode>
-    fill_mode: FillMode,
+    pub(crate) fill_mode: FillMode,
 
     /// <https://drafts.csswg.org/web-animations-1/#iteration-count>
-    iteration_count: f64,
+    pub(crate) iteration_count: f64,
 
     /// <https://drafts.csswg.org/web-animations-1/#iteration-start>
-    iteration_start: Finite<f64>,
+    pub(crate) iteration_start: Finite<f64>,
 
     /// <https://drafts.csswg.org/web-animations-1/#iteration-duration>
-    iteration_duration: IterationDurationOrAuto,
+    pub(crate) iteration_duration: IterationDurationOrAuto,
 
     /// <https://drafts.csswg.org/web-animations-1/#playback-direction>
-    playback_direction: PlaybackDirection,
+    pub(crate) playback_direction: PlaybackDirection,
 
     /// <https://drafts.csswg.org/css-easing-2/#easing-function>
     #[no_trace]
-    easing_function: TimingFunction,
+    pub(crate) easing_function: TimingFunction,
 }
 
 impl AnimationEffect {
@@ -215,6 +217,10 @@ impl AnimationEffect {
         }
         Ok(())
     }
+
+    pub(crate) fn timing_properties(&self) -> SpecifiedTimingProperties {
+        self.specified_timing_properties.borrow().clone()
+    }
 }
 
 impl AnimationEffectMethods<crate::DomTypeHolder> for AnimationEffect {
@@ -315,6 +321,17 @@ impl From<IterationDurationOrAuto> for UnrestrictedDoubleOrString {
             IterationDurationOrAuto::Duration(double) => {
                 UnrestrictedDoubleOrString::UnrestrictedDouble(double)
             },
+        }
+    }
+}
+
+impl Convert<AnimationFillMode> for FillMode {
+    fn convert(self) -> AnimationFillMode {
+        match self {
+            Self::Forwards | Self::Auto => AnimationFillMode::Forwards,
+            Self::Backwards => AnimationFillMode::Backwards,
+            Self::Both => AnimationFillMode::Both,
+            Self::None => AnimationFillMode::None,
         }
     }
 }

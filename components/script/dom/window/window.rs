@@ -2767,9 +2767,7 @@ impl Window {
         // would break here, and force considering if parents are already laid out
         // or need a flush.
         match reflow_goal {
-            ReflowGoal::LayoutQuery(_) |
-            ReflowGoal::UpdateScrollNode(..) |
-            ReflowGoal::StartWebAnimation(..) => {
+            ReflowGoal::LayoutQuery(_) | ReflowGoal::UpdateScrollNode(..) => {
                 self.flush_ancestor_layouts_if_necessary(cx);
             },
             ReflowGoal::UpdateTheRendering => { /* Parents will have already been processed */ },
@@ -2825,11 +2823,18 @@ impl Window {
                 .or_else(|| document.GetDocumentElement())
                 .map(|root| root.upcast::<Node>().to_trusted_node_address());
 
+            let web_animation_updates = document
+                .take_pending_web_animation_updates()
+                .into_iter()
+                .map(|(element, info)| (element.upcast::<Node>().to_trusted_node_address(), info))
+                .collect();
+
             Some(ReflowRequestRestyle {
                 reason: restyle_reason,
                 dirty_root,
                 stylesheets_changed,
                 pending_restyles,
+                web_animation_updates,
             })
         } else {
             None

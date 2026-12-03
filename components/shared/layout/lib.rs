@@ -614,8 +614,6 @@ pub enum ReflowGoal {
     /// remain untouched. Layout will forward whether the element is scrolled through
     /// [ReflowResult].
     UpdateScrollNode(ExternalScrollId, LayoutVector2D),
-
-    StartWebAnimation(TrustedNodeAddress, AnimationInfo),
 }
 
 #[derive(Clone, Debug, MallocSizeOf)]
@@ -738,6 +736,8 @@ pub struct ReflowRequestRestyle {
     pub stylesheets_changed: bool,
     /// Restyle snapshot map.
     pub pending_restyles: Vec<(TrustedNodeAddress, PendingRestyle)>,
+    /// New web animations to be registered with stylo.
+    pub web_animation_updates: Vec<(TrustedNodeAddress, AnimationInfo)>,
 }
 
 /// Information needed for a script-initiated reflow that requires the accessibility tree to be

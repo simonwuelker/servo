@@ -80,6 +80,7 @@ use servo_constellation_traits::{
 };
 use servo_media::{ClientContextId, ServoMedia};
 use servo_url::{ImmutableOrigin, MutableOrigin, ServoUrl};
+use style::animation::AnimationInfo;
 use style::attr::AttrValue;
 use style::context::QuirksMode;
 use style::dom::OpaqueNode;
@@ -835,6 +836,17 @@ pub(crate) struct Document {
     /// <https://html.spec.whatwg.org/multipage/#concept-settings-object-module-map>
     #[ignore_malloc_size_of = "mozjs"]
     module_map: DomRefCell<HashMapTracedValues<ModuleRequest, ModuleStatus>>,
+
+    /// Pending changes to the set of active web animations that have not yet
+    /// been submitted to layout.
+    pending_web_animation_updates: DomRefCell<Vec<PendingWebAnimation>>,
+}
+
+#[derive(MallocSizeOf, JSTraceable)]
+struct PendingWebAnimation {
+    target: Dom<Element>,
+    #[no_trace]
+    info: AnimationInfo,
 }
 
 impl Document {
@@ -4538,6 +4550,7 @@ impl Document {
             window_detached: Default::default(),
             live_ranges: Default::default(),
             module_map: Default::default(),
+            pending_web_animation_updates: Default::default(),
         }
     }
 
@@ -5788,6 +5801,29 @@ impl Document {
             .networking_task_source()
             .queue_simple_event(window.upcast::<EventTarget>(), event_name);
         global_scope.set_network_online_state_on_dedicated_workers(online);
+    }
+
+    pub(crate) fn register_new_web_animation(
+        &self,
+        cx: &mut JSContext,
+        target_element: &Element,
+        info: AnimationInfo,
+    ) {
+        self.pending_web_animation_updates
+            .borrow_mut()
+            .push(PendingWebAnimation { target: Dom::from_ref(target_element), info});
+        target_element
+            .upcast::<Node>()
+            .dirty(cx.no_gc(), NodeDamage::Style);
+    }
+
+    pub(crate) fn take_pending_web_animation_updates(
+        &self,
+    ) -> Vec<(DomRoot<Element>, AnimationInfo)> {
+        mem::take(&mut *self.pending_web_animation_updates.borrow_mut())
+            .into_iter()
+            .map(|update| (update.target.as_rooted(), update.info))
+            .collect()
     }
 }
 

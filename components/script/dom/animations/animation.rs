@@ -6,21 +6,24 @@ use dom_struct::dom_struct;
 use js::context::JSContext;
 use js::rust::HandleObject;
 use layout_api::ReflowGoal;
+use script_bindings::codegen::GenericBindings::AnimationEffectBinding::AnimationEffectMethods;
 use script_bindings::codegen::GenericBindings::DocumentBinding::DocumentMethods;
 use script_bindings::inheritance::Castable;
 use script_bindings::reflector::reflect_dom_object_with_proto;
 use script_bindings::root::DomRoot;
 use style::animation::AnimationInfo;
 
-use crate::dom::node::Node;
-use crate::dom::bindings::codegen::Bindings::XRWebGLSubImageBinding::KeyframeEffect;
+use crate::conversions::Convert;
 use crate::dom::animationeffect::AnimationEffect;
 use crate::dom::bindings::codegen::Bindings::AnimationBinding::AnimationMethods;
+use crate::dom::bindings::codegen::Bindings::XRWebGLSubImageBinding::KeyframeEffect;
 use crate::dom::bindings::root::MutNullableDom;
 use crate::dom::eventtarget::EventTarget;
 use crate::dom::globalscope::GlobalScope;
+use crate::dom::node::Node;
 use crate::dom::types::AnimationTimeline;
 use crate::dom::window::Window;
+use crate::dom::{NodeDamage, NodeTraits};
 
 /// <https://drafts.csswg.org/web-animations-1/#animation>
 #[dom_struct]
@@ -69,24 +72,29 @@ impl Animation {
 
     /// <https://drafts.csswg.org/web-animations-1/#play-an-animation>
     pub(crate) fn play(&self, cx: &mut JSContext, window: &Window) {
+        // FIXME: Implement this according to the specification.
         let Some(effect) = self
             .associated_effect
             .get()
             .and_then(|effect| DomRoot::downcast::<KeyframeEffect>(effect))
         else {
+            // A animation without an effect does nothing. Note that KeyframeEffects
+            // are the only descendant interface of "AnimationEffect", so the downcast
+            // above should never fail.
             return;
         };
         let Some(target_element) = effect.target_element() else {
+            // An effect targeted at nothing does nothing.
             return;
         };
 
-        let target_node = target_element.upcast::<Node>().to_trusted_node_address();
+        let timing_properties = effect.upcast::<AnimationEffect>().timing_properties();
         let info = AnimationInfo {
-          fill_mode: todo!(),
+            fill_mode: timing_properties.fill_mode.convert(),
         };
-        window.reflow(cx, ReflowGoal::StartWebAnimation(target_node, info));
 
-        println!("So start this animation already");
+        let document = target_element.owner_document();
+        document.register_new_web_animation(cx, &target_element, info);
     }
 }
 

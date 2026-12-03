@@ -1373,6 +1373,11 @@ impl LayoutThread {
             .as_ref()
             .expect("Should not get here if there is not restyle.");
 
+        for (target, new_animation) in &restyle.web_animation_updates {
+            let node = unsafe { ServoLayoutNode::new(&target) };
+            println!("THERE IS A ANIMATION HERE THAT NEEDS HANDLING");
+        }
+
         let recalc_style_traversal;
         let dirty_root;
         {
@@ -2153,7 +2158,6 @@ impl ReflowPhases {
             ReflowGoal::UpdateScrollNode(..) | ReflowGoal::UpdateTheRendering => {
                 Self::StackingContextTreeConstruction | Self::DisplayListConstruction
             },
-            ReflowGoal::StartWebAnimation(..) => Self::empty(),
         }
     }
 }
